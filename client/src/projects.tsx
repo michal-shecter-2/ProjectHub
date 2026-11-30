@@ -425,9 +425,26 @@ function ProjectForm({
   const [pendingTag, setPendingTag] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  function addTag() {
-    const tag = pendingTag.trim();
-    if (tag && !tags.includes(tag)) setTags([...tags, tag]);
+  const tagText = pendingTag.trim();
+  const tagKey = (name: string) =>
+    name.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+  const selectedKeys = new Set(tags.map(tagKey));
+  const inputKey = tagKey(tagText);
+  const existingTag = catalog.tags.find((tag) => tagKey(tag.name) === inputKey);
+  const suggestions = inputKey
+    ? catalog.tags
+        .filter((tag) => {
+          const key = tagKey(tag.name);
+          return key.includes(inputKey) && !selectedKeys.has(key);
+        })
+        .slice(0, 8)
+    : [];
+  const canAddTag = Boolean(inputKey) && !selectedKeys.has(inputKey);
+
+  function addTag(name = existingTag?.name ?? tagText) {
+    if (name && !selectedKeys.has(tagKey(name))) {
+      setTags((current) => [...current, name]);
+    }
     setPendingTag("");
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -443,7 +460,7 @@ function ProjectForm({
         project ? "PUT" : "POST",
         {
           ...fields,
-          tags: pendingTag.trim() ? [...tags, pendingTag.trim()] : tags,
+          tags: canAddTag ? [...tags, existingTag?.name ?? tagText] : tags,
           year: fields.year ? Number(fields.year) : null,
           version: project?.version,
         },
@@ -533,36 +550,57 @@ function ProjectForm({
           dir="auto"
         />
       </label>
-      <div className="stack">
-        <label>
-          תגיות
+      <div className="tag-editor">
+        <label htmlFor="project-tag">תגיות</label>
+        <div className="tag-entry">
           <input
-            list="tag-options"
+            id="project-tag"
             dir="auto"
+            placeholder="הקלידי תגית חדשה או חפשי תגית קיימת"
+            autoComplete="off"
             value={pendingTag}
             maxLength={100}
             onChange={(event) => setPendingTag(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
                 event.preventDefault();
-                addTag();
+                if (canAddTag) addTag();
               }
+              if (event.key === "Escape") setPendingTag("");
             }}
           />
-        </label>
-        <datalist id="tag-options">
-          {catalog.tags.map((tag) => (
-            <option key={tag.id} value={tag.name} />
-          ))}
-        </datalist>
-        <div className="chips">
-          <button type="button" onClick={addTag} disabled={!pendingTag.trim()}>
-            <Plus size={16} /> הוספת תגית
+          <button type="button" onClick={() => addTag()} disabled={!canAddTag}>
+            <Plus size={16} /> {existingTag ? "שיוך תגית" : "הוספת תגית"}
           </button>
+        </div>
+        {suggestions.length > 0 && (
+          <div
+            className="tag-suggestions"
+            role="group"
+            aria-label="תגיות קיימות"
+          >
+            <span>תגיות קיימות</span>
+            <div className="chips">
+              {suggestions.map((tag) => (
+                <button
+                  type="button"
+                  className="chip"
+                  key={tag.id}
+                  onClick={() => addTag(tag.name)}
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  <bdi>{tag.name}</bdi>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="chips">
           {tags.map((tag) => (
             <button
               type="button"
               key={tag}
+              aria-label={`הסרת תגית ${tag}`}
               className="chip"
               onClick={() => setTags(tags.filter((name) => name !== tag))}
             >

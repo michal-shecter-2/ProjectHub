@@ -183,9 +183,46 @@ h2 {
   border-radius: 8px;
   gap: 4px;
 }
+.search:focus-within {
+  border-color: #446bd9;
+  box-shadow: 0 0 0 2px #446bd933;
+}
 .search input {
   border: 0;
   background: transparent;
+}
+.search input:focus {
+  outline: none;
+}
+.tag-editor {
+  display: grid;
+  gap: 8px;
+}
+.tag-entry {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.tag-entry input {
+  min-width: 0;
+}
+.tag-entry button {
+  flex: none;
+}
+.tag-suggestions {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #f5f7fb;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tag-suggestions > span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.tag-suggestions .chip {
+  background: white;
 }
 .filter-row select {
   width: auto;
