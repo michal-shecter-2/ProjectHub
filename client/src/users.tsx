@@ -118,6 +118,7 @@ export function UserAdmin({
                 name="password"
                 type="password"
                 autoComplete="new-password"
+                required
               />
             </label>
           )}

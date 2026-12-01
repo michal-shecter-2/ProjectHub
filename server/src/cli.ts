@@ -38,6 +38,7 @@ async function main() {
     } else if (command === "admin") {
       const name = username.parse(value);
       const plain = (await text(process.stdin)).replace(/\r?\n$/, "");
+      if (!plain) throw new Error("יש להזין סיסמה דרך stdin.");
       const passwordHash = await argon2.hash(plain);
       const result = await query(
         pool,

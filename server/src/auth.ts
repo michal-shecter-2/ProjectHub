@@ -33,7 +33,7 @@ export const permit =
   };
 
 export const username = z.string().trim().min(1).max(100);
-const password = z.string();
+const password = z.string().min(1);
 const lifetime = 8 * 60 * 60 * 1000;
 const cookieName = "projecthub.sid";
 
