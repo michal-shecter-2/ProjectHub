@@ -188,6 +188,7 @@ h2 {
   box-shadow: 0 0 0 2px #446bd933;
 }
 .search input {
+  text-align: right;
   border: 0;
   background: transparent;
 }

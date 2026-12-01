@@ -16,6 +16,7 @@ export function UserAdmin({
   const [revision, refresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [changePassword, setChangePassword] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,11 +44,12 @@ export function UserAdmin({
         await api("/users/" + selected.id, undefined, "PATCH", {
           role: fields.get("role"),
           active: fields.get("active") === "on",
-          password: fields.get("password") || undefined,
+          password: fields.get("password") ?? undefined,
         });
         if (selected.id === current.id) onCurrentChanged();
       }
       setSelected(null);
+      setChangePassword(false);
       refresh((value) => value + 1);
     } catch (error) {
       setError(message(error));
@@ -99,19 +101,26 @@ export function UserAdmin({
               ))}
             </select>
           </label>
-          <label>
-            {selected === "new"
-              ? "סיסמה (12 תווים לפחות)"
-              : "סיסמה חדשה (אופציונלי, 12 תווים לפחות)"}
-            <input
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required={selected === "new"}
-              minLength={12}
-              maxLength={128}
-            />
-          </label>
+          {selected !== "new" && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={changePassword}
+                onChange={(event) => setChangePassword(event.target.checked)}
+              />
+              שינוי סיסמה
+            </label>
+          )}
+          {(selected === "new" || changePassword) && (
+            <label>
+              {selected === "new" ? "סיסמה" : "סיסמה חדשה"}
+              <input
+                name="password"
+                type="password"
+                autoComplete="new-password"
+              />
+            </label>
+          )}
           {selected !== "new" && (
             <label className="check">
               <input
@@ -132,6 +141,7 @@ export function UserAdmin({
               onClick={() => {
                 setError("");
                 setSelected(null);
+                setChangePassword(false);
               }}
             >
               ביטול

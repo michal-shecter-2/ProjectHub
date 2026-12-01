@@ -33,7 +33,7 @@ export const permit =
   };
 
 export const username = z.string().trim().min(1).max(100);
-export const password = z.string().min(12).max(128);
+const password = z.string();
 const lifetime = 8 * 60 * 60 * 1000;
 const cookieName = "projecthub.sid";
 
@@ -162,9 +162,7 @@ export async function auth(pool: sql.ConnectionPool) {
       },
     }),
     async (req, res) => {
-      const input = z
-        .object({ username, password: z.string().min(1).max(128) })
-        .parse(req.body);
+      const input = z.object({ username, password }).parse(req.body);
       const {
         recordset: [user],
       } = await query<User & { passwordHash: string; authVersion: number }>(
@@ -228,9 +226,8 @@ export async function auth(pool: sql.ConnectionPool) {
     const input = z
       .object({ role, active: z.boolean(), password: password.optional() })
       .parse(req.body);
-    const passwordHash = input.password
-      ? await argon2.hash(input.password)
-      : null;
+    const passwordHash =
+      input.password !== undefined ? await argon2.hash(input.password) : null;
     await transaction(pool, async (tx) => {
       await query(
         tx,

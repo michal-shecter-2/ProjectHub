@@ -4,7 +4,7 @@ import { text } from "node:stream/consumers";
 import { readFile, stat } from "node:fs/promises";
 import argon2 from "argon2";
 import { audit, connect, query, transaction } from "./db.js";
-import { password, username } from "./auth.js";
+import { username } from "./auth.js";
 import { readProjects, sheetCategories } from "./excel.js";
 import { writeProject } from "./projects.js";
 
@@ -37,12 +37,8 @@ async function main() {
       console.log("סכמת בסיס הנתונים מוכנה");
     } else if (command === "admin") {
       const name = username.parse(value);
-      const plain = password.safeParse(
-        (await text(process.stdin)).replace(/\r?\n$/, ""),
-      );
-      if (!plain.success)
-        throw new Error("יש להזין סיסמה באורך 12–128 תווים דרך stdin.");
-      const passwordHash = await argon2.hash(plain.data);
+      const plain = (await text(process.stdin)).replace(/\r?\n$/, "");
+      const passwordHash = await argon2.hash(plain);
       const result = await query(
         pool,
         `INSERT dbo.Users(username,passwordHash,role)

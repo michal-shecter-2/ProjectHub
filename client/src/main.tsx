@@ -43,7 +43,6 @@ function Login({ onLogin }: { onLogin: (user: User) => void }) {
             name="password"
             type="password"
             autoComplete="current-password"
-            required
           />
         </label>
         {error && (
