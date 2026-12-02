@@ -1,5 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Archive, ArrowRight, Plus, Search, X } from "lucide-react";
+import {
+  Archive,
+  ArrowRight,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   api,
   message,
@@ -90,10 +98,13 @@ export function Projects({
     setPage(1);
     refresh((value) => value + 1);
   }
+  const canEdit = !archived && role !== "Viewer";
+  const canArchive = role === "Admin";
+
   async function archive(project: Project) {
     const action = archived
       ? "לשחזר את הפרויקט?"
-      : "להעביר את הפרויקט לארכיון?";
+      : `להעביר את הפרויקט „${project.name}” לארכיון? אפשר לשחזר אותו בהמשך.`;
     if (!window.confirm(action)) return;
     setBusy(true);
     setError("");
@@ -128,12 +139,12 @@ export function Projects({
             <header className="heading">
               <h1 dir="auto">{selected.name}</h1>
               <div className="actions">
-                {!archived && role !== "Viewer" && (
+                {canEdit && (
                   <button className="primary" onClick={() => setEditing(true)}>
                     עריכה
                   </button>
                 )}
-                {role === "Admin" && (
+                {canArchive && (
                   <button disabled={busy} onClick={() => archive(selected)}>
                     <Archive size={16} /> {archived ? "שחזור" : "העברה לארכיון"}
                   </button>
@@ -208,7 +219,7 @@ export function Projects({
     <>
       <header className="heading">
         <h1>{archived ? "ארכיון פרויקטים" : "כל הפרויקטים"}</h1>
-        {!archived && role !== "Viewer" && (
+        {canEdit && (
           <button className="primary" onClick={() => setSelected("new")}>
             <Plus size={18} /> פרויקט חדש
           </button>
@@ -341,6 +352,8 @@ export function Projects({
                 <th>תגיות</th>
                 <th>איש קשר</th>
                 <th>שנה</th>
+                <th>עדכון אחרון</th>
+                {(canEdit || canArchive) && <th>פעולות</th>}
               </tr>
             </thead>
             <tbody>
@@ -380,6 +393,48 @@ export function Projects({
                     <bdi>{project.contact || "—"}</bdi>
                   </td>
                   <td>{project.year ?? "—"}</td>
+                  <td>
+                    <time
+                      dateTime={project.updatedAt}
+                      style={{ whiteSpace: "nowrap" }}
+                    >
+                      {new Date(project.updatedAt).toLocaleDateString("he-IL")}
+                    </time>
+                  </td>
+                  {(canEdit || canArchive) && (
+                    <td>
+                      <div className="actions">
+                        {canEdit && (
+                          <button
+                            className="text-button"
+                            disabled={busy || loading}
+                            aria-label={`עריכת פרויקט ${project.name}`}
+                            onClick={() => {
+                              setSelected(project);
+                              setEditing(true);
+                            }}
+                          >
+                            <Pencil size={15} /> עריכה
+                          </button>
+                        )}
+                        {canArchive && (
+                          <button
+                            className="text-button"
+                            disabled={busy || loading}
+                            aria-label={`${archived ? "שחזור" : "מחיקת"} פרויקט ${project.name}`}
+                            onClick={() => archive(project)}
+                          >
+                            {archived ? (
+                              <Archive size={15} />
+                            ) : (
+                              <Trash2 size={15} />
+                            )}
+                            {archived ? "שחזור" : "מחיקה"}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
