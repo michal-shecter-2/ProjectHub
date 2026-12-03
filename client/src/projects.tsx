@@ -1,13 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  Archive,
-  ArrowRight,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Archive, ArrowRight, Pencil, Plus, Search, X } from "lucide-react";
 import {
   api,
   message,
@@ -138,18 +130,11 @@ export function Projects({
           <section className="panel detail stack">
             <header className="heading">
               <h1 dir="auto">{selected.name}</h1>
-              <div className="actions">
-                {canEdit && (
-                  <button className="primary" onClick={() => setEditing(true)}>
-                    עריכה
-                  </button>
-                )}
-                {canArchive && (
-                  <button disabled={busy} onClick={() => archive(selected)}>
-                    <Archive size={16} /> {archived ? "שחזור" : "העברה לארכיון"}
-                  </button>
-                )}
-              </div>
+              {canArchive && (
+                <button disabled={busy} onClick={() => archive(selected)}>
+                  <Archive size={16} /> {archived ? "שחזור" : "מחיקה לארכיון"}
+                </button>
+              )}
             </header>
             {error && (
               <p className="error" role="alert">
@@ -353,7 +338,7 @@ export function Projects({
                 <th>איש קשר</th>
                 <th>שנה</th>
                 <th>עדכון אחרון</th>
-                {(canEdit || canArchive) && <th>פעולות</th>}
+                {canEdit && <th>פעולות</th>}
               </tr>
             </thead>
             <tbody>
@@ -401,38 +386,19 @@ export function Projects({
                       {new Date(project.updatedAt).toLocaleDateString("he-IL")}
                     </time>
                   </td>
-                  {(canEdit || canArchive) && (
+                  {canEdit && (
                     <td>
-                      <div className="actions">
-                        {canEdit && (
-                          <button
-                            className="text-button"
-                            disabled={busy || loading}
-                            aria-label={`עריכת פרויקט ${project.name}`}
-                            onClick={() => {
-                              setSelected(project);
-                              setEditing(true);
-                            }}
-                          >
-                            <Pencil size={15} /> עריכה
-                          </button>
-                        )}
-                        {canArchive && (
-                          <button
-                            className="text-button"
-                            disabled={busy || loading}
-                            aria-label={`${archived ? "שחזור" : "מחיקת"} פרויקט ${project.name}`}
-                            onClick={() => archive(project)}
-                          >
-                            {archived ? (
-                              <Archive size={15} />
-                            ) : (
-                              <Trash2 size={15} />
-                            )}
-                            {archived ? "שחזור" : "מחיקה"}
-                          </button>
-                        )}
-                      </div>
+                      <button
+                        className="text-button"
+                        disabled={busy || loading}
+                        aria-label={`עריכת פרויקט ${project.name}`}
+                        onClick={() => {
+                          setSelected(project);
+                          setEditing(true);
+                        }}
+                      >
+                        <Pencil size={15} /> עריכה
+                      </button>
                     </td>
                   )}
                 </tr>
